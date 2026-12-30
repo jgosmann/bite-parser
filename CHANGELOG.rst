@@ -24,7 +24,7 @@ Added
 * Official support for Python 3.13.
 
 Removed
--------
+^^^^^^^
 
 * Support for Python 3.8 removed.
 
