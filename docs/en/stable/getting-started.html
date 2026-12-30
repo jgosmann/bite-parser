@@ -7,8 +7,8 @@
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Getting started &mdash; bite-parser 0.2 documentation</title>
-      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=80d5e7a1" />
-      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=e59714d7" />
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/css/versioning.css?v=47c7a966" />
 
   
@@ -25,7 +25,7 @@
     <link rel="prev" title="Welcome to bite-parser" href="index.html" />
 <script>
     initializeVersioningFromManifest({
-        currentVersion: "0.2.5",
+        currentVersion: "0.2.6",
         baseUrl: "https://jgosmann.github.io/bite-parser/docs",
     })
 </script>
@@ -104,15 +104,15 @@
 </section>
 <section id="implementing-your-first-parser">
 <h2>Implementing your first parser<a class="headerlink" href="#implementing-your-first-parser" title="Link to this heading"></a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">bite</span> <span class="kn">import</span> <span class="n">Combine</span><span class="p">,</span> <span class="n">CharacterSet</span><span class="p">,</span> <span class="n">Forward</span><span class="p">,</span> <span class="n">Literal</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">bite</span><span class="w"> </span><span class="kn">import</span> <span class="n">Combine</span><span class="p">,</span> <span class="n">CharacterSet</span><span class="p">,</span> <span class="n">Forward</span><span class="p">,</span> <span class="n">Literal</span>
 
 <span class="n">value</span> <span class="o">=</span> <span class="n">Forward</span><span class="p">()</span>
-<span class="n">product</span> <span class="o">=</span> <span class="n">value</span> <span class="o">+</span> <span class="p">((</span><span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;*&#39;</span><span class="p">)</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;/&#39;</span><span class="p">))</span> <span class="o">+</span> <span class="n">value</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
-<span class="nb">sum</span> <span class="o">=</span> <span class="n">product</span> <span class="o">+</span> <span class="p">((</span><span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;+&#39;</span><span class="p">)</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;-&#39;</span><span class="p">))</span> <span class="o">+</span> <span class="n">product</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+<span class="n">product</span> <span class="o">=</span> <span class="n">value</span> <span class="o">+</span> <span class="p">((</span><span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">'*'</span><span class="p">)</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">'/'</span><span class="p">))</span> <span class="o">+</span> <span class="n">value</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+<span class="nb">sum</span> <span class="o">=</span> <span class="n">product</span> <span class="o">+</span> <span class="p">((</span><span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">'+'</span><span class="p">)</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">'-'</span><span class="p">))</span> <span class="o">+</span> <span class="n">product</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
 <span class="n">expr</span> <span class="o">=</span> <span class="nb">sum</span>
 <span class="n">value</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
-    <span class="n">Combine</span><span class="p">(</span><span class="n">CharacterSet</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;0123456789&#39;</span><span class="p">)[</span><span class="mi">1</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;number&quot;</span><span class="p">)</span>
-    <span class="o">|</span> <span class="p">(</span><span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;(&#39;</span><span class="p">)</span> <span class="o">+</span> <span class="n">expr</span> <span class="o">+</span> <span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;)&#39;</span><span class="p">))</span>
+    <span class="n">Combine</span><span class="p">(</span><span class="n">CharacterSet</span><span class="p">(</span><span class="sa">b</span><span class="s1">'0123456789'</span><span class="p">)[</span><span class="mi">1</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"number"</span><span class="p">)</span>
+    <span class="o">|</span> <span class="p">(</span><span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">'('</span><span class="p">)</span> <span class="o">+</span> <span class="n">expr</span> <span class="o">+</span> <span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">')'</span><span class="p">))</span>
 <span class="p">)</span>
 </pre></div>
 </div>
@@ -154,10 +154,10 @@ that can be used interchangeably.</p>
 </section>
 <section id="using-the-parser">
 <h2>Using the parser<a class="headerlink" href="#using-the-parser" title="Link to this heading"></a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">asyncio</span>
-<span class="kn">from</span> <span class="nn">bite</span> <span class="kn">import</span> <span class="n">parse_bytes</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bite</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_bytes</span>
 
-<span class="n">result</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">parse_bytes</span><span class="p">(</span><span class="n">expr</span><span class="p">,</span> <span class="sa">b</span><span class="s1">&#39;123+45*(67+89)&#39;</span><span class="p">))</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">parse_bytes</span><span class="p">(</span><span class="n">expr</span><span class="p">,</span> <span class="sa">b</span><span class="s1">'123+45*(67+89)'</span><span class="p">))</span>
 </pre></div>
 </div>
 <p>Here the <code class="docutils literal notranslate"><span class="pre">parse_bytes</span></code> function is used
@@ -172,7 +172,7 @@ which corresponds to <code class="docutils literal notranslate"><span class="pre
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">parse_tree</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
 </pre></div>
 </div>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>ParsedMatchFirst(name=&quot;(number) | ((b&#39;(&#39;) + ((forward) + ((((b&#39;*&#39;) | (b&#39;/&#39;)) + (forward))[0, None]) + ((((b&#39;+&#39;) | (b&#39;-&#39;)) + ((forward) + ((((b&#39;*&#39;) | (b&#39;/&#39;)) + (forward))[0, None])))[0, None])) + (b&#39;)&#39;))&quot;, parse_tree=ParsedLeaf(name=&#39;number&#39;, parse_tree=b&#39;123&#39;, start_loc=0, end_loc=3), choice_index=0)
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>ParsedMatchFirst(name="(number) | ((b'(') + ((forward) + ((((b'*') | (b'/')) + (forward))[0, None]) + ((((b'+') | (b'-')) + ((forward) + ((((b'*') | (b'/')) + (forward))[0, None])))[0, None])) + (b')'))", parse_tree=ParsedLeaf(name='number', parse_tree=b'123', start_loc=0, end_loc=3), choice_index=0)
 </pre></div>
 </div>
 <p>The <code class="docutils literal notranslate"><span class="pre">ParsedMatchFirst</span></code> corresponds to the <code class="docutils literal notranslate"><span class="pre">|</span></code> operator
@@ -183,8 +183,8 @@ On each node in the parse tree,
 you can query <code class="docutils literal notranslate"><span class="pre">start_loc</span></code> and <code class="docutils literal notranslate"><span class="pre">end_loc</span></code> to find out to what extent in the input the parsed node corresponds.
 The <code class="docutils literal notranslate"><span class="pre">end_loc</span></code> is exclusive.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span>
-    <span class="s2">&quot;Extent from&quot;</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">parse_tree</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">start_loc</span><span class="p">,</span>
-    <span class="s2">&quot;to&quot;</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">parse_tree</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">end_loc</span>
+    <span class="s2">"Extent from"</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">parse_tree</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">start_loc</span><span class="p">,</span>
+    <span class="s2">"to"</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">parse_tree</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">end_loc</span>
 <span class="p">)</span>
 </pre></div>
 </div>
@@ -192,15 +192,15 @@ The <code class="docutils literal notranslate"><span class="pre">end_loc</span><
 </pre></div>
 </div>
 <p>The leaf nodes of the parse tree will have the bytes itself as <code class="docutils literal notranslate"><span class="pre">parse_tree</span></code> attribute:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;The leaf:&quot;</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">parse_tree</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">parse_tree</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"The leaf:"</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">parse_tree</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">parse_tree</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span>
-    <span class="s2">&quot;The children of the leaf are the bytes itself:&quot;</span><span class="p">,</span>
+    <span class="s2">"The children of the leaf are the bytes itself:"</span><span class="p">,</span>
     <span class="n">result</span><span class="o">.</span><span class="n">parse_tree</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">parse_tree</span><span class="o">.</span><span class="n">parse_tree</span>
 <span class="p">)</span>
 </pre></div>
 </div>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>The leaf: ParsedLeaf(name=&#39;number&#39;, parse_tree=b&#39;123&#39;, start_loc=0, end_loc=3)
-The children of the leaf are the bytes itself: b&#39;123&#39;
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>The leaf: ParsedLeaf(name='number', parse_tree=b'123', start_loc=0, end_loc=3)
+The children of the leaf are the bytes itself: b'123'
 </pre></div>
 </div>
 <p>While the parse tree gives you all the information,
@@ -210,7 +210,7 @@ that you can get with the <code class="docutils literal notranslate"><span class
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
 </pre></div>
 </div>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>(b&#39;123&#39;, b&#39;+&#39;, b&#39;45&#39;, b&#39;*&#39;, b&#39;(&#39;, b&#39;67&#39;, b&#39;+&#39;, b&#39;89&#39;, b&#39;)&#39;)
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>(b'123', b'+', b'45', b'*', b'(', b'67', b'+', b'89', b')')
 </pre></div>
 </div>
 <p>By default this gives a flat tuple of all the parsed tokens.
@@ -226,52 +226,52 @@ In addition,
 <code class="docutils literal notranslate"><span class="pre">Suppress</span></code> allows to remove parsed tokens completely from the values.
 In this example,
 we use this to insert grouping according to the precedence.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">asyncio</span>
-<span class="kn">from</span> <span class="nn">bite</span> <span class="kn">import</span> <span class="n">Combine</span><span class="p">,</span> <span class="n">CharacterSet</span><span class="p">,</span> <span class="n">Forward</span><span class="p">,</span> <span class="n">Group</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">Suppress</span>
-<span class="kn">from</span> <span class="nn">bite</span> <span class="kn">import</span> <span class="n">parse_bytes</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bite</span><span class="w"> </span><span class="kn">import</span> <span class="n">Combine</span><span class="p">,</span> <span class="n">CharacterSet</span><span class="p">,</span> <span class="n">Forward</span><span class="p">,</span> <span class="n">Group</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">Suppress</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bite</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_bytes</span>
 
 <span class="n">value</span> <span class="o">=</span> <span class="n">Forward</span><span class="p">()</span>
-<span class="n">product</span> <span class="o">=</span> <span class="n">Group</span><span class="p">(</span><span class="n">value</span> <span class="o">+</span> <span class="p">((</span><span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;*&#39;</span><span class="p">)</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;/&#39;</span><span class="p">))</span> <span class="o">+</span> <span class="n">value</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="o">...</span><span class="p">])</span>
-<span class="nb">sum</span> <span class="o">=</span> <span class="n">product</span> <span class="o">+</span> <span class="p">((</span><span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;+&#39;</span><span class="p">)</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;-&#39;</span><span class="p">))</span> <span class="o">+</span> <span class="n">product</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+<span class="n">product</span> <span class="o">=</span> <span class="n">Group</span><span class="p">(</span><span class="n">value</span> <span class="o">+</span> <span class="p">((</span><span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">'*'</span><span class="p">)</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">'/'</span><span class="p">))</span> <span class="o">+</span> <span class="n">value</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="o">...</span><span class="p">])</span>
+<span class="nb">sum</span> <span class="o">=</span> <span class="n">product</span> <span class="o">+</span> <span class="p">((</span><span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">'+'</span><span class="p">)</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">'-'</span><span class="p">))</span> <span class="o">+</span> <span class="n">product</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
 <span class="n">expr</span> <span class="o">=</span> <span class="nb">sum</span>
 <span class="n">value</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
-    <span class="n">Combine</span><span class="p">(</span><span class="n">CharacterSet</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;0123456789&#39;</span><span class="p">)[</span><span class="mi">1</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;number&quot;</span><span class="p">)</span>
-    <span class="o">|</span> <span class="n">Group</span><span class="p">(</span><span class="n">Suppress</span><span class="p">(</span><span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;(&#39;</span><span class="p">))</span> <span class="o">+</span> <span class="n">expr</span> <span class="o">+</span> <span class="n">Suppress</span><span class="p">(</span><span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;)&#39;</span><span class="p">)))</span>
+    <span class="n">Combine</span><span class="p">(</span><span class="n">CharacterSet</span><span class="p">(</span><span class="sa">b</span><span class="s1">'0123456789'</span><span class="p">)[</span><span class="mi">1</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"number"</span><span class="p">)</span>
+    <span class="o">|</span> <span class="n">Group</span><span class="p">(</span><span class="n">Suppress</span><span class="p">(</span><span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">'('</span><span class="p">))</span> <span class="o">+</span> <span class="n">expr</span> <span class="o">+</span> <span class="n">Suppress</span><span class="p">(</span><span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">')'</span><span class="p">)))</span>
 <span class="p">)</span>
 
-<span class="n">result</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">parse_bytes</span><span class="p">(</span><span class="n">expr</span><span class="p">,</span> <span class="sa">b</span><span class="s1">&#39;123+45*(67+89)&#39;</span><span class="p">))</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">parse_bytes</span><span class="p">(</span><span class="n">expr</span><span class="p">,</span> <span class="sa">b</span><span class="s1">'123+45*(67+89)'</span><span class="p">))</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
 </pre></div>
 </div>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>((b&#39;123&#39;,), b&#39;+&#39;, (b&#39;45&#39;, b&#39;*&#39;, ((b&#39;67&#39;,), b&#39;+&#39;, (b&#39;89&#39;,))))
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>((b'123',), b'+', (b'45', b'*', ((b'67',), b'+', (b'89',))))
 </pre></div>
 </div>
 <p>It is also possible to define custom transforms
 and use this,
 for example,
 to evaluate the whole expression.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">asyncio</span>
-<span class="kn">from</span> <span class="nn">bite</span> <span class="kn">import</span> <span class="n">Combine</span><span class="p">,</span> <span class="n">CharacterSet</span><span class="p">,</span> <span class="n">Forward</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">Suppress</span><span class="p">,</span> <span class="n">TransformValues</span>
-<span class="kn">from</span> <span class="nn">bite</span> <span class="kn">import</span> <span class="n">parse_bytes</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bite</span><span class="w"> </span><span class="kn">import</span> <span class="n">Combine</span><span class="p">,</span> <span class="n">CharacterSet</span><span class="p">,</span> <span class="n">Forward</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">Suppress</span><span class="p">,</span> <span class="n">TransformValues</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bite</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_bytes</span>
 
-<span class="k">def</span> <span class="nf">eval_product</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">eval_product</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
     <span class="n">acc</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="mi">2</span><span class="p">):</span>
-        <span class="k">if</span> <span class="n">values</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s1">&#39;*&#39;</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">values</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s1">'*'</span><span class="p">:</span>
             <span class="n">acc</span> <span class="o">*=</span> <span class="n">values</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
-        <span class="k">elif</span> <span class="n">values</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s1">&#39;/&#39;</span><span class="p">:</span>
+        <span class="k">elif</span> <span class="n">values</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s1">'/'</span><span class="p">:</span>
             <span class="n">acc</span> <span class="o">/=</span> <span class="n">values</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">()</span>
     <span class="k">return</span> <span class="p">(</span><span class="n">acc</span><span class="p">,)</span>
 
-<span class="k">def</span> <span class="nf">eval_sum</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">eval_sum</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
     <span class="n">acc</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="mi">2</span><span class="p">):</span>
-        <span class="k">if</span> <span class="n">values</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s1">&#39;+&#39;</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">values</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s1">'+'</span><span class="p">:</span>
             <span class="n">acc</span> <span class="o">+=</span> <span class="n">values</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
-        <span class="k">elif</span> <span class="n">values</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s1">&#39;-&#39;</span><span class="p">:</span>
+        <span class="k">elif</span> <span class="n">values</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s1">'-'</span><span class="p">:</span>
             <span class="n">acc</span> <span class="o">-=</span> <span class="n">values</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">()</span>
@@ -279,23 +279,23 @@ to evaluate the whole expression.</p>
 
 <span class="n">value</span> <span class="o">=</span> <span class="n">Forward</span><span class="p">()</span>
 <span class="n">product</span> <span class="o">=</span> <span class="n">TransformValues</span><span class="p">(</span>
-    <span class="n">value</span> <span class="o">+</span> <span class="p">((</span><span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;*&#39;</span><span class="p">)</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;/&#39;</span><span class="p">))</span> <span class="o">+</span> <span class="n">value</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
+    <span class="n">value</span> <span class="o">+</span> <span class="p">((</span><span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">'*'</span><span class="p">)</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">'/'</span><span class="p">))</span> <span class="o">+</span> <span class="n">value</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
     <span class="n">eval_product</span>
 <span class="p">)</span>
 <span class="nb">sum</span> <span class="o">=</span> <span class="n">TransformValues</span><span class="p">(</span>
-    <span class="n">product</span> <span class="o">+</span> <span class="p">((</span><span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;+&#39;</span><span class="p">)</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;-&#39;</span><span class="p">))</span> <span class="o">+</span> <span class="n">product</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
+    <span class="n">product</span> <span class="o">+</span> <span class="p">((</span><span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">'+'</span><span class="p">)</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">'-'</span><span class="p">))</span> <span class="o">+</span> <span class="n">product</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
     <span class="n">eval_sum</span>
 <span class="p">)</span>
 <span class="n">expr</span> <span class="o">=</span> <span class="nb">sum</span>
 <span class="n">value</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
     <span class="n">TransformValues</span><span class="p">(</span>
-        <span class="n">Combine</span><span class="p">(</span><span class="n">CharacterSet</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;0123456789&#39;</span><span class="p">)[</span><span class="mi">1</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;number&quot;</span><span class="p">),</span>
+        <span class="n">Combine</span><span class="p">(</span><span class="n">CharacterSet</span><span class="p">(</span><span class="sa">b</span><span class="s1">'0123456789'</span><span class="p">)[</span><span class="mi">1</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"number"</span><span class="p">),</span>
         <span class="k">lambda</span> <span class="n">values</span><span class="p">:</span> <span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">values</span><span class="p">)</span>
     <span class="p">)</span>
-    <span class="o">|</span> <span class="n">Suppress</span><span class="p">(</span><span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;(&#39;</span><span class="p">))</span> <span class="o">+</span> <span class="n">expr</span> <span class="o">+</span> <span class="n">Suppress</span><span class="p">(</span><span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;)&#39;</span><span class="p">))</span>
+    <span class="o">|</span> <span class="n">Suppress</span><span class="p">(</span><span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">'('</span><span class="p">))</span> <span class="o">+</span> <span class="n">expr</span> <span class="o">+</span> <span class="n">Suppress</span><span class="p">(</span><span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">')'</span><span class="p">))</span>
 <span class="p">)</span>
 
-<span class="n">result</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">parse_bytes</span><span class="p">(</span><span class="n">expr</span><span class="p">,</span> <span class="sa">b</span><span class="s1">&#39;123+45*(67+89)&#39;</span><span class="p">))</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">parse_bytes</span><span class="p">(</span><span class="n">expr</span><span class="p">,</span> <span class="sa">b</span><span class="s1">'123+45*(67+89)'</span><span class="p">))</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
 </pre></div>
@@ -315,33 +315,33 @@ that returns each successive complete parse tree.</p>
 <p>The following example implements a simple server
 that parses and evaluates each incoming line
 with the grammar defined in the previous section.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">bite</span> <span class="kn">import</span> <span class="n">Opt</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">bite</span><span class="w"> </span><span class="kn">import</span> <span class="n">Opt</span>
 
-<span class="n">request</span> <span class="o">=</span> <span class="n">expr</span> <span class="o">+</span> <span class="n">Opt</span><span class="p">(</span><span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;</span><span class="se">\r</span><span class="s1">&#39;</span><span class="p">))</span> <span class="o">+</span> <span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;</span><span class="se">\n</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="n">request</span> <span class="o">=</span> <span class="n">expr</span> <span class="o">+</span> <span class="n">Opt</span><span class="p">(</span><span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">'</span><span class="se">\r</span><span class="s1">'</span><span class="p">))</span> <span class="o">+</span> <span class="n">Literal</span><span class="p">(</span><span class="sa">b</span><span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
 
-<span class="k">async</span> <span class="k">def</span> <span class="nf">handle_connection</span><span class="p">(</span><span class="n">reader</span><span class="p">,</span> <span class="n">writer</span><span class="p">):</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">handle_connection</span><span class="p">(</span><span class="n">reader</span><span class="p">,</span> <span class="n">writer</span><span class="p">):</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="c1"># The following line is where the magic happens</span>
         <span class="k">async</span> <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">parse_incremental</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">reader</span><span class="p">):</span>
-            <span class="n">writer</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;Result: &#39;</span><span class="p">)</span>
-            <span class="n">writer</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s1">&#39;ascii&#39;</span><span class="p">))</span>
-            <span class="n">writer</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;</span><span class="se">\n</span><span class="s1">&#39;</span><span class="p">)</span>
+            <span class="n">writer</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">b</span><span class="s1">'Result: '</span><span class="p">)</span>
+            <span class="n">writer</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s1">'ascii'</span><span class="p">))</span>
+            <span class="n">writer</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">b</span><span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
             <span class="k">await</span> <span class="n">writer</span><span class="o">.</span><span class="n">drain</span><span class="p">()</span>
     <span class="k">finally</span><span class="p">:</span>
         <span class="n">writer</span><span class="o">.</span><span class="n">write_eof</span><span class="p">()</span>
         <span class="k">await</span> <span class="n">writer</span><span class="o">.</span><span class="n">drain</span><span class="p">()</span>
         <span class="n">writer</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
 
-<span class="k">async</span> <span class="k">def</span> <span class="nf">main</span><span class="p">():</span>
-    <span class="n">server</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">start_server</span><span class="p">(</span><span class="n">handle_connection</span><span class="p">,</span> <span class="s1">&#39;localhost&#39;</span><span class="p">,</span> <span class="mi">4000</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">server</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">start_server</span><span class="p">(</span><span class="n">handle_connection</span><span class="p">,</span> <span class="s1">'localhost'</span><span class="p">,</span> <span class="mi">4000</span><span class="p">)</span>
 
-    <span class="n">addrs</span> <span class="o">=</span> <span class="s1">&#39;, &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">sock</span><span class="o">.</span><span class="n">getsockname</span><span class="p">())</span> <span class="k">for</span> <span class="n">sock</span> <span class="ow">in</span> <span class="n">server</span><span class="o">.</span><span class="n">sockets</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Serving on </span><span class="si">{</span><span class="n">addrs</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+    <span class="n">addrs</span> <span class="o">=</span> <span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">sock</span><span class="o">.</span><span class="n">getsockname</span><span class="p">())</span> <span class="k">for</span> <span class="n">sock</span> <span class="ow">in</span> <span class="n">server</span><span class="o">.</span><span class="n">sockets</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Serving on </span><span class="si">{</span><span class="n">addrs</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
 
     <span class="k">async</span> <span class="k">with</span> <span class="n">server</span><span class="p">:</span>
         <span class="k">await</span> <span class="n">server</span><span class="o">.</span><span class="n">serve_forever</span><span class="p">()</span>
 
-<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">&#39;__main__&#39;</span><span class="p">:</span>
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
     <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">main</span><span class="p">())</span>
 </pre></div>
 </div>
@@ -387,7 +387,7 @@ you can test the server with netcat (for example):</p>
   <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="Versions">
     <span class="rst-current-version" data-toggle="rst-current-version">
         <span class="fa fa-github" style="float: left;"></span>
-        v: 0.2.5
+        v: 0.2.6
         <span class="fa fa-caret-down"></span>
     </span>
     <div class="rst-other-versions">
