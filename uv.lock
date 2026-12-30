@@ -100,7 +100,7 @@ wheels = [
 
 [[package]]
 name = "bite-parser"
-version = "0.2.5"
+version = "0.2.6"
 source = { editable = "." }
 default-groups = "all"
 

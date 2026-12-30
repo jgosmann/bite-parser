@@ -1,6 +1,6 @@
 [project]
 name = "bite-parser"
-version = "0.2.5"
+version = "0.2.6"
 description = "Asynchronous parser taking incremental bites out of your byte input stream."
 authors = [{ name = "Jan Gosmann", email = "jan@hyper-world.de" }]
 requires-python = ">=3.10,<4"
