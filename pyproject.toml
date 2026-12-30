@@ -3,7 +3,7 @@ name = "bite-parser"
 version = "0.2.5"
 description = "Asynchronous parser taking incremental bites out of your byte input stream."
 authors = [{ name = "Jan Gosmann", email = "jan@hyper-world.de" }]
-requires-python = ">=3.9,<4"
+requires-python = ">=3.10,<4"
 readme = "README.rst"
 license = "MIT"
 keywords = [
@@ -19,7 +19,6 @@ classifiers = [
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",

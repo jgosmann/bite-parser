@@ -2,11 +2,10 @@ from __future__ import annotations
 
 import builtins
 import itertools
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import (
     Any,
-    Callable,
     Generic,
     NoReturn,
     Protocol,
