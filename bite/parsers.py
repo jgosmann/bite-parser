@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-import builtins
 import itertools
+import types
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import (
@@ -189,7 +189,7 @@ class Parser(Generic[T, V_co]):
 
     def __getitem__(
         self,
-        repeats: int | tuple[int, int | builtins.ellipsis | None],
+        repeats: int | tuple[int, int | types.EllipsisType | None],
     ) -> Repeat:
         if isinstance(repeats, int):
             min_repeats = repeats

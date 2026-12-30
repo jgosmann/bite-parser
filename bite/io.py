@@ -96,7 +96,7 @@ class StreamReaderBuffer:
         self._buf = bytearray()
 
     @_copy_doc(ParserBuffer.get)
-    async def get(self, key: int | slice) -> bytes:
+    async def get(self, key: int | slice) -> bytearray:
         if not isinstance(key, slice):
             key = slice(key, key + 1)
 
@@ -120,7 +120,7 @@ class StreamReaderBuffer:
         return self._buf[key]
 
     @_copy_doc(ParserBuffer.get_current)
-    def get_current(self) -> bytes:
+    def get_current(self) -> bytearray:
         return self._buf[:]
 
     async def drop_prefix(self, n: int):
