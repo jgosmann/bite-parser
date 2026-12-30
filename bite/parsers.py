@@ -1,31 +1,30 @@
+from __future__ import annotations
+
 import builtins
 import itertools
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import (
     Any,
     Callable,
     Generic,
-    Iterable,
     NoReturn,
-    Optional,
     Protocol,
-    Tuple,
     TypeVar,
-    Union,
 )
 
 from bite.io import ParserBuffer
 
 T = TypeVar("T")
 T_co = TypeVar("T_co", covariant=True)
-V = TypeVar("V", covariant=True)
+V_co = TypeVar("V_co", covariant=True)
 
 
-class ParsedNode(Protocol[T_co, V]):
+class ParsedNode(Protocol[T_co, V_co]):
     """A single node in a parse tree."""
 
     @property
-    def name(self) -> Optional[str]:
+    def name(self) -> str | None:
         """Name of the node."""
 
     @property
@@ -33,7 +32,7 @@ class ParsedNode(Protocol[T_co, V]):
         """Children of the node."""
 
     @property
-    def values(self) -> Iterable[V]:
+    def values(self) -> Iterable[V_co]:
         """Value of the node.
 
         By default this will be a single element tuple with a ``bytes`` object
@@ -57,7 +56,7 @@ class ParsedNode(Protocol[T_co, V]):
 class ParsedBaseNode(Generic[T]):
     """Implementation of common fields to all parse tree nodes."""
 
-    name: Optional[str]
+    name: str | None
     """Name of the node."""
 
     parse_tree: T
@@ -76,7 +75,7 @@ class ParsedLeaf(ParsedBaseNode[T]):
     node."""
 
     @property
-    def values(self) -> Tuple[T]:
+    def values(self) -> tuple[T]:
         """Value of the node.
 
         Returns
@@ -95,7 +94,7 @@ class ParsedNil:
     actually consume any input.
     """
 
-    name: Optional[str]
+    name: str | None
     """Name of the node."""
 
     loc: int
@@ -107,7 +106,7 @@ class ParsedNil:
         return None
 
     @property
-    def values(self) -> Tuple[()]:
+    def values(self) -> tuple[()]:
         """Value of the node. Will always return the empty tuple ``()``."""
         return ()
 
@@ -123,7 +122,7 @@ class ParsedNil:
         return self.loc
 
 
-class Parser(Generic[T, V]):
+class Parser(Generic[T, V_co]):
     """Abstract base class for parsers.
 
     Implementors must at least override the :meth:`.parse` method.
@@ -151,7 +150,7 @@ class Parser(Generic[T, V]):
     def __str__(self) -> str:
         return self.name if self.name else super().__str__()
 
-    async def parse(self, buf: ParserBuffer, loc: int = 0) -> ParsedNode[T, V]:
+    async def parse(self, buf: ParserBuffer, loc: int = 0) -> ParsedNode[T, V_co]:
         """Try to parse the provided input.
 
         Starts parsing from the given location and does not need to consume
@@ -180,22 +179,22 @@ class Parser(Generic[T, V]):
         """
         raise NotImplementedError()
 
-    def __add__(self, other: "Parser") -> "And":
+    def __add__(self, other: Parser) -> And:
         return And((self, other), name=f"({self}) + ({other})")
 
-    def __or__(self, other: "Parser") -> "MatchFirst":
+    def __or__(self, other: Parser) -> MatchFirst:
         return MatchFirst((self, other), name=f"({self}) | ({other})")
 
-    def __invert__(self) -> "Not":
+    def __invert__(self) -> Not:
         return Not(self)
 
     def __getitem__(
         self,
-        repeats: Union[int, Tuple[int, Union[int, "builtins.ellipsis", None]]],
-    ) -> "Repeat":
+        repeats: int | tuple[int, int | builtins.ellipsis | None],
+    ) -> Repeat:
         if isinstance(repeats, int):
             min_repeats = repeats
-            max_repeats: Optional[int] = repeats
+            max_repeats: int | None = repeats
         else:
             min_repeats = repeats[0]
             max_repeats = repeats[1] if isinstance(repeats[1], int) else None
@@ -208,12 +207,12 @@ class Parser(Generic[T, V]):
 
 
 @dataclass(frozen=True)
-class ParsedMatchFirst(ParsedBaseNode[ParsedNode[T, V]]):
+class ParsedMatchFirst(ParsedBaseNode[ParsedNode[T, V_co]]):
     choice_index: int
     """Index into :attr:`MatchFirst.parsers` of the parsed variant."""
 
     @property
-    def values(self) -> Iterable[V]:
+    def values(self) -> Iterable[V_co]:
         """Values of the parsed child nodes."""
         return self.parse_tree.values
 
@@ -230,7 +229,7 @@ class ParsedMatchFirst(ParsedBaseNode[ParsedNode[T, V]]):
         return self.parse_tree.end_loc
 
 
-class MatchFirst(Parser[ParsedNode[Any, V], V]):
+class MatchFirst(Parser[ParsedNode[Any, V_co], V_co]):
     """Apply the first parser that succeeds parsing the input.
 
     Parameters
@@ -258,7 +257,7 @@ class MatchFirst(Parser[ParsedNode[Any, V], V]):
         (b'b',)
     """
 
-    def __init__(self, choices: Iterable[Parser], *, name: Optional[str] = None):
+    def __init__(self, choices: Iterable[Parser], *, name: str | None = None):
         super().__init__(name)
         self.choices = choices
 
@@ -274,18 +273,18 @@ class MatchFirst(Parser[ParsedNode[Any, V], V]):
                 pass
         raise UnmetExpectationError(self, loc, buf)
 
-    def __or__(self, other: "Parser") -> "MatchFirst":
+    def __or__(self, other: Parser) -> MatchFirst:
         return MatchFirst(tuple(self.choices) + (other,), name=f"{self} | ({other})")
 
 
 @dataclass(frozen=True)
-class ParsedList(ParsedBaseNode[Tuple[ParsedNode[T, V], ...]]):
+class ParsedList(ParsedBaseNode[tuple[ParsedNode[T, V_co], ...]]):
     loc: int
     """Index into the input buffer of the location where this parsed expression
     starts."""
 
     @property
-    def values(self) -> Tuple[V, ...]:
+    def values(self) -> tuple[V_co, ...]:
         """Values of the children of this parse tree node."""
         return tuple(
             itertools.chain.from_iterable(node.values for node in self.parse_tree)
@@ -312,7 +311,7 @@ class ParsedList(ParsedBaseNode[Tuple[ParsedNode[T, V], ...]]):
 ParsedAnd = ParsedList[Any, Any]
 
 
-class And(Parser[Tuple[ParsedNode, ...], Any]):
+class And(Parser[tuple[ParsedNode, ...], Any]):
     """Apply multiple parsers in sequence.
 
     Each parser must be able to parse the input when applied in sequence.
@@ -339,7 +338,7 @@ class And(Parser[Tuple[ParsedNode, ...], Any]):
         (b'a', b'b')
     """
 
-    def __init__(self, parsers: Iterable[Parser], *, name: Optional[str] = None):
+    def __init__(self, parsers: Iterable[Parser], *, name: str | None = None):
         super().__init__(name)
         self.parsers = parsers
 
@@ -354,14 +353,14 @@ class And(Parser[Tuple[ParsedNode, ...], Any]):
             current_loc = parsed_nodes[-1].end_loc
         return ParsedAnd(self.name, tuple(parsed_nodes), loc)
 
-    def __add__(self, other: "Parser") -> "And":
+    def __add__(self, other: Parser) -> And:
         return And(tuple(self.parsers) + (other,), name=f"{self} + ({other})")
 
 
 ParsedRepeat = ParsedList
 
 
-class Repeat(Parser[Tuple[ParsedNode[T, V], ...], V]):
+class Repeat(Parser[tuple[ParsedNode[T, V_co], ...], V_co]):
     """Apply a parser repeatedly.
 
     Parameters
@@ -421,11 +420,11 @@ class Repeat(Parser[Tuple[ParsedNode[T, V], ...], V]):
 
     def __init__(
         self,
-        parser: Parser[T, V],
+        parser: Parser[T, V_co],
         min_repeats: int = 0,
-        max_repeats: Optional[int] = None,
+        max_repeats: int | None = None,
         *,
-        name: Optional[str] = None,
+        name: str | None = None,
     ):
         super().__init__(name)
         self.parser = parser
@@ -494,7 +493,7 @@ class Not(Parser[None, NoReturn]):
         bite.parsers.UnmetExpectationError: expected Not(b'a') at position 0
     """
 
-    def __init__(self, parser: Parser[Any, Any], *, name: Optional[str] = None):
+    def __init__(self, parser: Parser[Any, Any], *, name: str | None = None):
         super().__init__(name if name else f"Not({parser})")
         self.parser = parser
 
@@ -507,7 +506,7 @@ class Not(Parser[None, NoReturn]):
             raise UnmetExpectationError(self, loc, buf)
 
 
-class Forward(Parser[T, V]):
+class Forward(Parser[T, V_co]):
     """Forward declaration allowing the definition of recursive rules.
 
     Use the :meth:`assign` method to set the actual parser definition.
@@ -540,17 +539,17 @@ class Forward(Parser[T, V]):
         (b'[', b'[', b']', b']')
     """
 
-    parser: Optional[Parser[T, V]]
+    parser: Parser[T, V_co] | None
 
-    def __init__(self, *, name: Optional[str] = None):
+    def __init__(self, *, name: str | None = None):
         super().__init__(name if name else "forward")
         self.parser = None
 
-    def assign(self, parser: Parser[T, V]):
+    def assign(self, parser: Parser[T, V_co]):
         """Assign a concrete parser to the forward declaration."""
         self.parser = parser
 
-    async def parse(self, buf: ParserBuffer, loc: int = 0) -> ParsedNode[T, V]:
+    async def parse(self, buf: ParserBuffer, loc: int = 0) -> ParsedNode[T, V_co]:
         if self.parser is None:
             raise ValueError("unassigned forward parser")
         return await self.parser.parse(buf, loc)
@@ -584,7 +583,7 @@ class Literal(Parser[bytes, bytes]):
         (b'abc',)
     """
 
-    def __init__(self, literal: bytes, *, name: Optional[str] = None):
+    def __init__(self, literal: bytes, *, name: str | None = None):
         super().__init__(name if name else str(literal))
         self.literal = literal
 
@@ -626,7 +625,7 @@ class CaselessLiteral(Parser[bytes, bytes]):
         (b'abc',)
     """
 
-    def __init__(self, literal: bytes, *, name: Optional[str] = None):
+    def __init__(self, literal: bytes, *, name: str | None = None):
         super().__init__(name if name else str(literal))
         self.literal = literal
         self._lowercased_literal = self.literal.lower()
@@ -682,7 +681,7 @@ class CharacterSet(Parser[bytes, bytes]):
         charset: Iterable[int],
         *,
         invert: bool = False,
-        name: Optional[str] = None,
+        name: str | None = None,
     ):
         super().__init__(name if name else f"CharacterSet({charset})")
         self.charset = frozenset(charset)
@@ -724,7 +723,7 @@ class FixedByteCount(Parser[bytes, bytes]):
         (b'012',)
     """
 
-    def __init__(self, count: int, *, name: Optional[str] = None):
+    def __init__(self, count: int, *, name: str | None = None):
         super().__init__(name if name else f"FixedByteCount({count})")
         self.count = count
 
@@ -741,7 +740,7 @@ class FixedByteCount(Parser[bytes, bytes]):
 ParsedZeroOrMore = ParsedRepeat
 
 
-class ZeroOrMore(Repeat[T, V]):
+class ZeroOrMore(Repeat[T, V_co]):
     """Require a parser to apply zero or more times.
 
     This is parser is equivalent to the :class:`Repeat` parser with
@@ -771,14 +770,14 @@ class ZeroOrMore(Repeat[T, V]):
         (b'a', b'a', b'a')
     """
 
-    def __init__(self, parser: Parser[T, V], *, name: Optional[str] = None):
+    def __init__(self, parser: Parser[T, V_co], *, name: str | None = None):
         super().__init__(parser, min_repeats=0, name=name)
 
 
 ParsedOneOrMore = ParsedRepeat
 
 
-class OneOrMore(Repeat[T, V]):
+class OneOrMore(Repeat[T, V_co]):
     """Require a parser to apply one or more times.
 
     This is parser is equivalent to the :class:`Repeat` parser with
@@ -818,14 +817,14 @@ class OneOrMore(Repeat[T, V]):
         (b'a', b'a', b'a')
     """
 
-    def __init__(self, parser: Parser[T, V], *, name: Optional[str] = None):
+    def __init__(self, parser: Parser[T, V_co], *, name: str | None = None):
         super().__init__(parser, min_repeats=1, name=name)
 
 
 ParsedOpt = ParsedRepeat
 
 
-class Opt(Repeat[T, V]):
+class Opt(Repeat[T, V_co]):
     """Make a parser optional.
 
     This is parser is equivalent to the :class:`Repeat` parser with
@@ -855,7 +854,7 @@ class Opt(Repeat[T, V]):
         (b'a',)
     """
 
-    def __init__(self, parser: Parser[T, V], *, name: Optional[str] = None):
+    def __init__(self, parser: Parser[T, V_co], *, name: str | None = None):
         super().__init__(parser, min_repeats=0, max_repeats=1, name=name)
 
 
@@ -883,11 +882,11 @@ class CountedParseTree:
 
 
 @dataclass(frozen=True)
-class ParsedCounted(ParsedBaseNode[CountedParseTree], Generic[V]):
+class ParsedCounted(ParsedBaseNode[CountedParseTree], Generic[V_co]):
     parse_tree: CountedParseTree
 
     @property
-    def values(self) -> Iterable[V]:
+    def values(self) -> Iterable[V_co]:
         """Values of the :attr:`CountedParseTree.counted_expr` of the
         :attr:`.parse_tree`."""
         return self.parse_tree.counted_expr.values
@@ -905,7 +904,7 @@ class ParsedCounted(ParsedBaseNode[CountedParseTree], Generic[V]):
         return self.parse_tree.end_loc
 
 
-class Counted(Parser[CountedParseTree, V]):
+class Counted(Parser[CountedParseTree, V_co]):
     """Read a count and create a parser from it.
 
     Parameters
@@ -943,9 +942,9 @@ class Counted(Parser[CountedParseTree, V]):
     def __init__(
         self,
         count_parser: Parser[Any, int],
-        counted_parser_factory: Callable[[int], Parser[Any, V]],
+        counted_parser_factory: Callable[[int], Parser[Any, V_co]],
         *,
-        name: Optional[str] = None,
+        name: str | None = None,
     ):
         super().__init__(
             name if name else f"Counted({count_parser.name}, {counted_parser_factory})"
@@ -953,7 +952,7 @@ class Counted(Parser[CountedParseTree, V]):
         self.count_parser = count_parser
         self.counted_parser_factory = counted_parser_factory
 
-    async def parse(self, buf: ParserBuffer, loc: int = 0) -> ParsedCounted[V]:
+    async def parse(self, buf: ParserBuffer, loc: int = 0) -> ParsedCounted[V_co]:
         count_parse_tree = await self.count_parser.parse(buf, loc)
         values_iter = iter(count_parse_tree.values)
         try:
@@ -1007,7 +1006,7 @@ class Combine(Parser[bytes, bytes]):
         (b'12345',)
     """
 
-    def __init__(self, parser: Parser[Any, bytes], *, name: Optional[str] = None):
+    def __init__(self, parser: Parser[Any, bytes], *, name: str | None = None):
         super().__init__(name if name else f"Combine({parser})")
         self.parser = parser
 
@@ -1065,7 +1064,6 @@ __all__ = [
     "Opt",
     "ParseError",
     "Parser",
-    "Repeat",
     "Repeat",
     "TrailingBytesError",
     "UnmetExpectationError",

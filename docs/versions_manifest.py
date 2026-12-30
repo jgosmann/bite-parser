@@ -1,19 +1,20 @@
+from __future__ import annotations
+
 import argparse
 import json
 import shutil
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import List, Tuple, Union
 
 
 @dataclass
 class VersionManifest:
     stable: str
-    dev: List[str]
-    released: List[str]
+    dev: list[str]
+    released: list[str]
 
 
-def parse_version(version_str: str) -> Union[Tuple[int, int, int]]:
+def parse_version(version_str: str) -> tuple[int, int, int]:
     if not version_str.startswith("v"):
         raise ValueError("version string must start with 'v'")
 
@@ -23,7 +24,7 @@ def parse_version(version_str: str) -> Union[Tuple[int, int, int]]:
     return tuple(parts)
 
 
-def format_version(version: Tuple[int, ...]) -> str:
+def format_version(version: tuple[int, ...]) -> str:
     return ".".join(str(x) for x in version)
 
 

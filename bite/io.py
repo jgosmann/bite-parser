@@ -1,5 +1,7 @@
+from __future__ import annotations
+
 from asyncio import IncompleteReadError, StreamReader
-from typing import Protocol, Union
+from typing import Protocol
 
 
 def _copy_doc(source):
@@ -13,7 +15,7 @@ def _copy_doc(source):
 class ParserBuffer(Protocol):
     """Protocol used by parsers to read from a bytes buffer."""
 
-    async def get(self, key: Union[int, slice]) -> bytes:
+    async def get(self, key: int | slice) -> bytes:
         """Get a range from from the buffer.
 
         Blocks if the requested range is not available yet. If the requested
@@ -65,7 +67,7 @@ class BytesBuffer:
         self._data = data
 
     @_copy_doc(ParserBuffer.get)
-    async def get(self, key: Union[int, slice]) -> bytes:
+    async def get(self, key: int | slice) -> bytes:
         if not isinstance(key, slice):
             key = slice(key, key + 1)
         return self._data[key]
@@ -94,7 +96,7 @@ class StreamReaderBuffer:
         self._buf = bytearray()
 
     @_copy_doc(ParserBuffer.get)
-    async def get(self, key: Union[int, slice]) -> bytes:
+    async def get(self, key: int | slice) -> bytes:
         if not isinstance(key, slice):
             key = slice(key, key + 1)
 

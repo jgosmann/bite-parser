@@ -1,19 +1,22 @@
+from __future__ import annotations
+
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Callable, Generic, Iterable, Optional, Tuple, TypeVar
+from typing import Callable, Generic, TypeVar
 
 from bite.io import ParserBuffer
 from bite.parsers import ParsedBaseNode, ParsedNode, Parser
 
-T = TypeVar("T", covariant=True)
+T_co = TypeVar("T_co", covariant=True)
 VIn_co = TypeVar("VIn_co", covariant=True)
 VOut_co = TypeVar("VOut_co", covariant=True)
 
 
 @dataclass(frozen=True)
 class ParsedTransform(
-    ParsedBaseNode[ParsedNode[T, VIn_co]], Generic[T, VIn_co, VOut_co]
+    ParsedBaseNode[ParsedNode[T_co, VIn_co]], Generic[T_co, VIn_co, VOut_co]
 ):
-    transform: Callable[[ParsedNode[T, VIn_co]], Iterable[VOut_co]]
+    transform: Callable[[ParsedNode[T_co, VIn_co]], Iterable[VOut_co]]
     """Function to transfrom the child nodes."""
 
     @property
@@ -35,7 +38,7 @@ class ParsedTransform(
         return self.parse_tree.end_loc
 
 
-class Transform(Parser[ParsedNode[T, VIn_co], VOut_co]):
+class Transform(Parser[ParsedNode[T_co, VIn_co], VOut_co]):
     """Transform a resulting parse tree node to produce different values.
 
     Parameters
@@ -76,10 +79,10 @@ class Transform(Parser[ParsedNode[T, VIn_co], VOut_co]):
 
     def __init__(
         self,
-        parser: Parser[T, VIn_co],
-        transform: Callable[[ParsedNode[T, VIn_co]], Iterable[VOut_co]],
+        parser: Parser[T_co, VIn_co],
+        transform: Callable[[ParsedNode[T_co, VIn_co]], Iterable[VOut_co]],
         *,
-        name: Optional[str] = None,
+        name: str | None = None,
     ):
         super().__init__(name if name else f"Transform({parser.name})")
         self.parser = parser
@@ -87,13 +90,13 @@ class Transform(Parser[ParsedNode[T, VIn_co], VOut_co]):
 
     async def parse(
         self, buf: ParserBuffer, loc: int = 0
-    ) -> ParsedTransform[T, VIn_co, VOut_co]:
+    ) -> ParsedTransform[T_co, VIn_co, VOut_co]:
         return ParsedTransform(
             self.name, await self.parser.parse(buf, loc), self.transform
         )
 
 
-class Suppress(Transform[T, VIn_co, None]):
+class Suppress(Transform[T_co, VIn_co, None]):
     """Suppresses a parse tree from the values.
 
     Parameters
@@ -122,13 +125,13 @@ class Suppress(Transform[T, VIn_co, None]):
         (b'42',)
     """
 
-    def __init__(self, parser: Parser[T, VIn_co], *, name: Optional[str] = None):
+    def __init__(self, parser: Parser[T_co, VIn_co], *, name: str | None = None):
         super().__init__(
             parser, lambda _: [], name=name if name else f"Suppress({parser.name})"
         )
 
 
-class TransformValues(Transform[T, VIn_co, VOut_co]):
+class TransformValues(Transform[T_co, VIn_co, VOut_co]):
     """Transform parsed values.
 
     Parameters
@@ -170,10 +173,10 @@ class TransformValues(Transform[T, VIn_co, VOut_co]):
 
     def __init__(
         self,
-        parser: Parser[T, VIn_co],
+        parser: Parser[T_co, VIn_co],
         transform: Callable[[Iterable[VIn_co]], Iterable[VOut_co]],
         *,
-        name: Optional[str] = None,
+        name: str | None = None,
     ):
         super().__init__(
             parser,
@@ -182,7 +185,7 @@ class TransformValues(Transform[T, VIn_co, VOut_co]):
         )
 
 
-class Group(TransformValues[T, VIn_co, Tuple[VIn_co, ...]]):
+class Group(TransformValues[T_co, VIn_co, tuple[VIn_co, ...]]):
     """Group the values of a resulting parse tree node into a tuple.
 
     This allows to introduce structure into the otherwise flat
@@ -220,7 +223,7 @@ class Group(TransformValues[T, VIn_co, Tuple[VIn_co, ...]]):
         ((b'A', b'B'), (b'1', b'2', b'3'))
     """
 
-    def __init__(self, parser: Parser[T, VIn_co], *, name: Optional[str] = None):
+    def __init__(self, parser: Parser[T_co, VIn_co], *, name: str | None = None):
         super().__init__(
             parser,
             lambda values: (tuple(values),),

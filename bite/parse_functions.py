@@ -1,16 +1,17 @@
 from asyncio import StreamReader
-from typing import AsyncGenerator, TypeVar
+from collections.abc import AsyncGenerator
+from typing import TypeVar
 
 from bite.io import BytesBuffer, StreamReaderBuffer
 from bite.parsers import ParsedNode, Parser, TrailingBytesError
 
-T = TypeVar("T", covariant=True)
-V = TypeVar("V", covariant=True)
+T_co = TypeVar("T_co", covariant=True)
+V_co = TypeVar("V_co", covariant=True)
 
 
 async def parse_incremental(
-    grammar: Parser[T, V], reader: StreamReader
-) -> AsyncGenerator[ParsedNode[T, V], None]:
+    grammar: Parser[T_co, V_co], reader: StreamReader
+) -> AsyncGenerator[ParsedNode[T_co, V_co], None]:
     r"""Parse bytes from an asynchronous stream incrementally.
 
     Parameters
@@ -85,8 +86,8 @@ async def parse_incremental(
 
 
 async def parse_bytes(
-    grammar: Parser[T, V], data: bytes, *, parse_all: bool = False
-) -> ParsedNode[T, V]:
+    grammar: Parser[T_co, V_co], data: bytes, *, parse_all: bool = False
+) -> ParsedNode[T_co, V_co]:
     """Parse an in-memory bytes object.
 
     Parameters

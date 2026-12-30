@@ -1,6 +1,7 @@
+from __future__ import annotations
+
 import io
 from asyncio import IncompleteReadError
-from typing import Optional
 
 
 class MockReader:
@@ -12,7 +13,7 @@ class MockReader:
         The input data to provide via the :class:`asyncio.StreamReader` interface.
     """
 
-    def __init__(self, input_buf: bytes, *, chunk_size: Optional[int] = None):
+    def __init__(self, input_buf: bytes, *, chunk_size: int | None = None):
         self.chunk_size = chunk_size
         self.reader = io.BytesIO(input_buf)
         self.eol_pos = self.reader.seek(0, io.SEEK_END)
