@@ -403,6 +403,41 @@ async def test_parsing_failure_and():
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "combinator,data,expected",
+    [(And, b"AB", (b"A", b"B")), (MatchFirst, b"B", (b"B",))],
+)
+async def test_reuse_generator_grammar(combinator, data, expected):
+    grammar = combinator(Literal(token) for token in (b"A", b"B"))
+    description = str(grammar)
+    for _ in range(2):
+        assert (await grammar.parse(BytesBuffer(data))).values == expected
+        assert str(grammar) == description
+
+
+@pytest.mark.asyncio
+async def test_unbounded_repeat_stops_at_empty_match():
+    class CheckProgress(BytesBuffer):
+        last_start = None
+
+        async def get(self, key):
+            assert key.start != self.last_start, "retried an empty match"
+            self.last_start = key.start
+            return await super().get(key)
+
+    parsed = await ZeroOrMore(Opt(Literal(b"A"))).parse(CheckProgress(b"AAB"))
+    assert parsed.values == (b"A", b"A")
+    assert parsed.end_loc == 2
+    assert len(parsed.parse_tree) == 2
+
+
+@pytest.mark.asyncio
+async def test_bounded_repeat_keeps_empty_matches():
+    parsed = await Repeat(Literal(b""), max_repeats=2).parse(BytesBuffer(b"B"))
+    assert parsed.values == (b"", b"")
+
+
+@pytest.mark.asyncio
 async def test_parsing_failure_repeat():
     grammar = Repeat(Literal(b"A"), min_repeats=2, max_repeats=3)
 

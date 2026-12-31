@@ -259,7 +259,7 @@ class MatchFirst(Parser[ParsedNode[Any, V_co], V_co]):
 
     def __init__(self, choices: Iterable[Parser], *, name: str | None = None):
         super().__init__(name)
-        self.choices = choices
+        self.choices = tuple(choices)
 
     def __str__(self):
         return " | ".join(f"({choice})" for choice in self.choices)
@@ -274,7 +274,7 @@ class MatchFirst(Parser[ParsedNode[Any, V_co], V_co]):
         raise UnmetExpectationError(self, loc, buf)
 
     def __or__(self, other: Parser) -> MatchFirst:
-        return MatchFirst(tuple(self.choices) + (other,), name=f"{self} | ({other})")
+        return MatchFirst(self.choices + (other,), name=f"{self} | ({other})")
 
 
 @dataclass(frozen=True)
@@ -340,7 +340,7 @@ class And(Parser[tuple[ParsedNode, ...], Any]):
 
     def __init__(self, parsers: Iterable[Parser], *, name: str | None = None):
         super().__init__(name)
-        self.parsers = parsers
+        self.parsers = tuple(parsers)
 
     def __str__(self):
         return " + ".join(f"({parser})" for parser in self.parsers)
@@ -354,7 +354,7 @@ class And(Parser[tuple[ParsedNode, ...], Any]):
         return ParsedAnd(self.name, tuple(parsed_nodes), loc)
 
     def __add__(self, other: Parser) -> And:
-        return And(tuple(self.parsers) + (other,), name=f"{self} + ({other})")
+        return And(self.parsers + (other,), name=f"{self} + ({other})")
 
 
 ParsedRepeat = ParsedList
@@ -370,8 +370,8 @@ class Repeat(Parser[tuple[ParsedNode[T, V_co], ...], V_co]):
     min_repeats:
         Minimun number of applications of the parser.
     max_repeats:
-        Maximum number of applications of the parser. If ``None``, infinitly
-        many applications are allowed.
+        If ``None``, keep matching after the minimum until the parser fails
+        or a match consumes no input.
     name:
         Name to assign to the resulting parse tree node.
 
@@ -445,10 +445,13 @@ class Repeat(Parser[tuple[ParsedNode[T, V_co], ...], V_co]):
             if self.max_repeats is not None and i >= self.max_repeats:
                 break
             try:
-                parsed.append(await self.parser.parse(buf, current_loc))
-                current_loc = parsed[-1].end_loc
+                node = await self.parser.parse(buf, current_loc)
             except UnmetExpectationError:
                 break
+            if self.max_repeats is None and node.end_loc == current_loc:
+                break
+            parsed.append(node)
+            current_loc = node.end_loc
 
         return ParsedRepeat(self.name, tuple(parsed), loc)
 

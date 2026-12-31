@@ -1,7 +1,7 @@
 import pytest
 
 from bite.parse_functions import parse_bytes, parse_incremental
-from bite.parsers import Literal, ParsedLiteral, TrailingBytesError
+from bite.parsers import Literal, Opt, ParsedLiteral, ParseError, TrailingBytesError
 from bite.tests.mock_reader import MockReader
 
 
@@ -16,6 +16,19 @@ async def test_parse_incremental():
         count += 1
 
     assert count == 3
+
+
+@pytest.mark.asyncio
+async def test_parse_incremental_empty_stream():
+    reader = MockReader(b"")
+    assert [node async for node in parse_incremental(Literal(b"A"), reader)] == []
+
+
+@pytest.mark.asyncio
+async def test_parse_incremental_requires_progress():
+    stream = parse_incremental(Opt(Literal(b"A")), MockReader(b"B"))
+    with pytest.raises(ParseError, match="no input"):
+        await anext(stream)
 
 
 @pytest.mark.asyncio
