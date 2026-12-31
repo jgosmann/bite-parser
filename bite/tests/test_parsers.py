@@ -1,6 +1,7 @@
 import pytest
 
 from bite.io import BytesBuffer, ParserBuffer
+from bite.parse_functions import parse_incremental
 from bite.parsers import (
     And,
     CaselessLiteral,
@@ -32,6 +33,7 @@ from bite.parsers import (
     UnmetExpectationError,
     ZeroOrMore,
 )
+from bite.tests.mock_reader import MockReader
 from bite.transformers import ParsedTransform, Suppress
 
 
@@ -552,6 +554,19 @@ async def test_forward_failure():
 
     with pytest.raises(UnmetExpectationError):
         await forward.parse(buffer, 1)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("prefix", [b"A", b"\n\xff", b"'\""])
+async def test_unmet_expectation_error_stream_location(prefix):
+    grammar = Literal(prefix) + Literal(b"B")
+    reader = MockReader(prefix + b"X")
+
+    with pytest.raises(UnmetExpectationError) as exc:
+        await anext(parse_incremental(grammar, reader))
+
+    input_line, marker = str(exc.value).splitlines()[-2:]
+    assert marker.index("^") == input_line.index("X")
 
 
 def test_unmet_expectation_error_string_representation():
