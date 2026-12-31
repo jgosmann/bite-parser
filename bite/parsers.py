@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import itertools
 import types
+from codecs import escape_encode
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import (
@@ -1035,11 +1036,15 @@ class UnmetExpectationError(ParseError):
 
     @classmethod
     def _format_message(cls, expected: Parser, at_loc: int, buf: ParserBuffer) -> str:
+        data = bytes(buf.get_current())
+        # Count displayed characters, including escapes, rather than input bytes.
+        before = escape_encode(data[:at_loc])[0].decode("ascii")
+        after = escape_encode(data[at_loc:])[0].decode("ascii")
+        prefix = f"Input: b'{before}"
         return (
             f"expected {expected} at position {at_loc}\n\n"
-            + f"Input: {buf.get_current()!r}\n"
-            + (9 + at_loc) * " "
-            + "^ location of error\n"
+            f"{prefix}{after}'\n"
+            f"{' ' * len(prefix)}^ location of error\n"
         )
 
 
