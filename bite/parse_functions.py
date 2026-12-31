@@ -3,7 +3,7 @@ from collections.abc import AsyncGenerator
 from typing import TypeVar
 
 from bite.io import BytesBuffer, StreamReaderBuffer
-from bite.parsers import ParsedNode, Parser, TrailingBytesError
+from bite.parsers import ParsedNode, ParseError, Parser, TrailingBytesError
 
 T_co = TypeVar("T_co", covariant=True)
 V_co = TypeVar("V_co", covariant=True)
@@ -31,7 +31,7 @@ async def parse_incremental(
     Raises
     ------
     bite.parsers.ParseError
-        If the provided *grammar* fails to parse the incoming bytes.
+        If the provided *grammar* fails to parse or consumes no input.
 
     Examples
     --------
@@ -78,11 +78,12 @@ async def parse_incremental(
     """
 
     buffer = StreamReaderBuffer(reader)
-    while not buffer.at_eof():
+    while await buffer.get(0):
         parse_tree = await grammar.parse(buffer, 0)
+        if parse_tree.end_loc == 0:
+            raise ParseError("incremental grammar consumed no input")
         yield parse_tree
         await buffer.drop_prefix(parse_tree.end_loc)
-        await buffer.get(slice(0, 1))  # Ensure to read EOF state
 
 
 async def parse_bytes(
