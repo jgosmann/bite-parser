@@ -6,6 +6,18 @@ All notable changes to this project will be documented in this file.
 The format is based on `Keep a Changelog <https://keepachangelog.com/en/1.0.0/>`_,
 and this project adheres to `Semantic Versioning <https://semver.org/spec/v2.0.0.html>`_.
 
+[0.2.7] - 2027-01-01
+--------------------
+
+Fixed
+^^^^^
+
+* Align error markers in error messages correctly.
+* Handle empty streams correctly when parsing incrementally.
+* Handle empty repetitions in `Repeat` correctly.
+* Do not exhaust generator arguments to `MatchFirst` and `And`.
+
+
 [0.2.6] - 2026-12-30
 --------------------
 
