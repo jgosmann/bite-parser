@@ -1231,8 +1231,8 @@ is returned.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>parser</strong> – Parser to apply repeatedly.</p></li>
 <li><p><strong>min_repeats</strong> – Minimun number of applications of the parser.</p></li>
-<li><p><strong>max_repeats</strong> – Maximum number of applications of the parser. If <code class="docutils literal notranslate"><span class="pre">None</span></code>, infinitly
-many applications are allowed.</p></li>
+<li><p><strong>max_repeats</strong> – If <code class="docutils literal notranslate"><span class="pre">None</span></code>, keep matching after the minimum until the parser fails
+or a match consumes no input.</p></li>
 <li><p><strong>name</strong> – Name to assign to the resulting parse tree node.</p></li>
 </ul>
 </dd>
